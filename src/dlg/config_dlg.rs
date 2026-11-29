@@ -10,7 +10,7 @@ use rat_widget::button::{Button, ButtonState};
 use rat_widget::choice::{Choice, ChoiceState};
 #[cfg(feature = "wgpu")]
 use rat_widget::event::SliderOutcome;
-use rat_widget::event::{try_flow, ButtonOutcome, ChoiceOutcome, HandleEvent, Popup, Regular};
+use rat_widget::event::{try_flow, ButtonOutcome, ChoiceOutcome, HandleEvent, Regular};
 use rat_widget::focus::{FocusBuilder, FocusFlag, HasFocus};
 use rat_widget::form::{Form, FormState};
 use rat_widget::layout::{layout_middle, FormLabel, FormWidget, LayoutForm};
@@ -235,7 +235,7 @@ pub fn event(
 
     match event {
         MDEvent::Event(event) => {
-            try_flow!(match state.theme.handle(event, Popup) {
+            try_flow!(match state.theme.handle(event, Regular) {
                 ChoiceOutcome::Value => {
                     let theme = salsa_themes()
                         .iter()
@@ -252,7 +252,7 @@ pub fn event(
             try_flow!(state.text_width.handle(event, Regular));
             #[cfg(feature = "wgpu")]
             {
-                try_flow!(match state.font.handle(event, Popup) {
+                try_flow!(match state.font.handle(event, Regular) {
                     ChoiceOutcome::Value => {
                         _ = ctx.set_font_family(&state.font.value());
                         Control::Changed

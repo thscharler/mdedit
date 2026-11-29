@@ -24,8 +24,12 @@ use rat_salsa::poll::PollCrossterm;
 use rat_salsa::poll::{PollQuit, PollRendered, PollTasks, PollTimers};
 use rat_salsa::timer::{TimerDef, TimerHandle};
 use rat_salsa::{run_tui, Control, RunConfig, SalsaContext};
+use rat_salsa_wgpu::backend::font::{
+    fallback_emoji_font, fallback_family, fallback_font, fallback_symbol_font,
+    installed_mono_fonts, load_font_by_family,
+};
 use rat_theme4::{StyleName, WidgetStyle};
-use rat_widget::event::{ct_event, try_flow, HandleEvent, MenuOutcome, Popup};
+use rat_widget::event::{ct_event, try_flow, HandleEvent, MenuOutcome, Regular};
 use rat_widget::file_dialog::FileDialogState;
 use rat_widget::focus::{FocusBuilder, FocusFlag, HasFocus};
 use rat_widget::hover::Hover;
@@ -45,7 +49,6 @@ use std::path::PathBuf;
 use std::str::from_utf8;
 use std::time::Duration;
 use std::{env, fs, mem};
-use rat_salsa_wgpu::backend::font::{fallback_emoji_font, fallback_family, fallback_font, fallback_symbol_font, installed_mono_fonts, load_font_by_family};
 
 mod cfg;
 mod dlg;
@@ -591,12 +594,12 @@ fn window_cmd(
         ct_event!(keycode press Left) => Control::Event(MDEvent::PrevEditSplit),
         ct_event!(keycode press Right) => Control::Event(MDEvent::NextEditSplit),
         ct_event!(keycode press Tab) => {
-            ctx.focus().next_force();
+            ctx.focus().next();
             ctx.queue(Control::Changed);
             Control::Continue
         }
         ct_event!(keycode press SHIFT-BackTab) => {
-            ctx.focus().prev_force();
+            ctx.focus().prev();
             ctx.queue(Control::Changed);
             Control::Continue
         }
@@ -634,7 +637,7 @@ fn handle_menu(
     event: &Event,
     ctx: &mut GlobalState,
 ) -> Result<Control<MDEvent>, Error> {
-    let r = match state.menu.handle(event, Popup) {
+    let r = match state.menu.handle(event, Regular) {
         MenuOutcome::MenuActivated(0, 0) => {
             _ = flip_esc_focus(state, ctx)?;
             Control::Event(MDEvent::MenuNew)

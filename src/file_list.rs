@@ -7,7 +7,7 @@ use anyhow::Error;
 use rat_theme4::palette::Colors;
 use rat_theme4::{StyleName, WidgetStyle};
 use rat_widget::choice::{Choice, ChoiceClose, ChoiceSelect, ChoiceState};
-use rat_widget::event::{ct_event, try_flow, ChoiceOutcome, HandleEvent, Popup, Regular};
+use rat_widget::event::{ct_event, try_flow, ChoiceOutcome, HandleEvent, Regular};
 use rat_widget::focus::{FocusBuilder, FocusFlag, HasFocus};
 use rat_widget::list::selection::RowSelection;
 use rat_widget::list::{List, ListState, ListStyle};
@@ -172,7 +172,7 @@ pub fn event(
     ctx: &mut GlobalState,
 ) -> Result<Control<MDEvent>, Error> {
     if let MDEvent::Event(event) = event {
-        try_flow!(match state.file_system.handle(event, Popup) {
+        try_flow!(match state.file_system.handle(event, Regular) {
             ChoiceOutcome::Value => {
                 if matches!(event, ct_event!(keycode press Enter)) {
                     ctx.focus().next();
