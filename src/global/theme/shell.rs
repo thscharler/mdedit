@@ -7,4 +7,3 @@ pub fn patch(pal: &mut Palette) {
         pal.add_aliased("md+hidden", ColorIdx(Colors::TextDark, 2));
     }
 }
-

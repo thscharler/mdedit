@@ -1,8 +1,8 @@
 use crate::global::event::MDEvent;
 use crate::global::GlobalState;
-use anyhow::Error;
 use crate::rat_salsa::Control;
 use crate::rat_salsa::SalsaContext;
+use anyhow::Error;
 use rat_theme4::WidgetStyle;
 use rat_widget::event::{Dialog, FileOutcome, HandleEvent, Outcome};
 use rat_widget::file_dialog::{FileDialog, FileDialogState};

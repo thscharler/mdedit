@@ -1,9 +1,9 @@
 use crate::fsys::FileSysStructure;
+#[cfg(feature = "wgpu")]
+use crate::rat_salsa::event::{winit_to_crossterm_event, WindowEvent, WindowEventState};
 use crate::rat_salsa::event::{QuitEvent, RenderedEvent};
 use crate::rat_salsa::timer::TimeOut;
 use crossbeam::atomic::AtomicCell;
-#[cfg(feature = "wgpu")]
-use crate::rat_salsa::event::{winit_to_crossterm_event, WindowEvent, WindowEventState};
 use ratatui::crossterm::event::Event;
 use std::path::PathBuf;
 use try_as::traits::TryAsRef;
