@@ -24,10 +24,8 @@ use rat_salsa::poll::PollCrossterm;
 use rat_salsa::poll::{PollQuit, PollRendered, PollTasks, PollTimers};
 use rat_salsa::timer::{TimerDef, TimerHandle};
 use rat_salsa::{run_tui, Control, RunConfig, SalsaContext};
-use rat_salsa_wgpu::backend::font::{
-    fallback_emoji_font, fallback_family, fallback_font, fallback_symbol_font,
-    installed_mono_fonts, load_font_by_family,
-};
+#[cfg(feature = "wgpu")]
+use rat_salsa_wgpu::backend::font::installed_mono_fonts;
 use rat_theme4::{StyleName, WidgetStyle};
 use rat_widget::event::{ct_event, try_flow, HandleEvent, MenuOutcome, Regular};
 use rat_widget::file_dialog::FileDialogState;
@@ -87,6 +85,7 @@ fn main() -> Result<(), Error> {
 
     let theme = create_mdedit_theme(&config.theme);
 
+    #[cfg(feature = "wgpu")]
     let Some(font) = installed_mono_fonts().first().map(|v| v.clone()) else {
         return Err(anyhow!("Can't find any monospaced font."));
     };

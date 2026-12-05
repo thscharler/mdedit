@@ -8,7 +8,7 @@ use rat_theme4::palette::Colors;
 use rat_theme4::{StyleName, WidgetStyle};
 use rat_widget::choice::{Choice, ChoiceClose, ChoiceSelect, ChoiceState};
 use rat_widget::event::{ct_event, try_flow, ChoiceOutcome, HandleEvent, Regular};
-use rat_widget::focus::{FocusBuilder, FocusFlag, HasFocus};
+use rat_widget::focus::{FocusBuilder, FocusFlag, HasFocus, Navigation};
 use rat_widget::list::selection::RowSelection;
 use rat_widget::list::{List, ListState, ListStyle};
 use rat_widget::popup::Placement;
@@ -19,7 +19,6 @@ use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::Style;
 use ratatui::text::Line;
 use ratatui::widgets::{StatefulWidget, Widget};
-use std::cmp::min;
 use std::path::{Path, PathBuf};
 
 /// File list widget.
@@ -27,6 +26,8 @@ use std::path::{Path, PathBuf};
 pub struct FileListState {
     container: FocusFlag,
     sys: FileSysStructure,
+
+    area: Rect,
 
     pub file_system: ChoiceState<PathBuf>,
     pub file_list: ListState<RowSelection>,
@@ -37,6 +38,7 @@ impl Default for FileListState {
         Self {
             container: Default::default(),
             sys: Default::default(),
+            area: Default::default(),
             file_system: Default::default(),
             file_list: ListState::named("file_list"),
         }
@@ -49,6 +51,8 @@ pub fn render(
     state: &mut FileListState,
     ctx: &mut GlobalState,
 ) -> Result<(), Error> {
+    state.area = area;
+
     let theme = &ctx.theme;
     let scheme = &ctx.palette();
 
@@ -71,7 +75,7 @@ pub fn render(
         )
         .render(l_file_list[1], buf);
 
-    let popup_len = min(l_file_list[4].height, state.sys.dirs_len() as u16);
+    let popup_len = l_file_list[3].height + l_file_list[4].height;
 
     let (choice, choice_popup) = Choice::new()
         .styles(theme.style(WidgetStyle::CHOICE_TOOLS))
@@ -83,7 +87,6 @@ pub fn render(
                 .cloned()
                 .zip(state.sys.display().iter().cloned()),
         )
-        .popup_scroll(Scroll::new())
         .popup_placement(Placement::Below)
         .popup_len(popup_len)
         .behave_select(ChoiceSelect::MouseMove)
@@ -108,7 +111,6 @@ pub fn render(
     // render hover for overlong file names
     if state.file_list.is_focused() {
         if let Some(selected) = state.file_list.selected_checked() {
-            let idx = selected - state.file_list.offset();
             let focus_style =
                 theme
                     .style::<ListStyle>(WidgetStyle::LIST)
@@ -117,7 +119,7 @@ pub fn render(
                         theme.style::<ListStyle>(WidgetStyle::LIST).style,
                     ));
 
-            let line = state.sys.files().iter().nth(idx).map(|v| {
+            let line = state.sys.files().iter().nth(selected).map(|v| {
                 if let Some(name) = v.file_name() {
                     Line::from(name.to_string_lossy().to_string()).style(focus_style)
                 } else {
@@ -125,7 +127,7 @@ pub fn render(
                 }
             });
             if let Some(line) = line {
-                if let Some(mut area) = state.file_list.row_area(idx) {
+                if let Some(mut area) = state.file_list.row_area(selected) {
                     area.width = line.width() as u16 + 1;
                     line.style(focus_style)
                         .render(area, ctx.hover.buffer_mut(area));
@@ -142,8 +144,13 @@ pub fn render(
 impl HasFocus for FileListState {
     fn build(&self, builder: &mut FocusBuilder) {
         let tag = builder.start(self);
-        builder.widget(&self.file_system);
-        builder.widget(&self.file_list);
+        let nav = if self.area.is_empty() {
+            Navigation::None
+        } else {
+            Navigation::Regular
+        };
+        builder.widget_navigate(&self.file_system, nav);
+        builder.widget_navigate(&self.file_list, nav);
         builder.end(tag);
     }
 

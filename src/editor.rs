@@ -163,7 +163,7 @@ pub fn event(
 
     // global auto sync
     state.auto_hide_files();
-    state.split_tab.assert_selection();
+    // state.split_tab.assert_selection();
 
     let selected = state.split_tab.selected_pos();
     if selected != old_selected || sync_files {

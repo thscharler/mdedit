@@ -56,7 +56,7 @@ pub fn render(
 ) -> Result<(), Error> {
     let (split_layout, split) = Split::horizontal()
         .constraints(vec![Constraint::Fill(1); state.split_tab.len()])
-        .mark_offset(2)
+        .mark_offset(1)
         .split_type(SplitType::Scroll)
         .styles(ctx.theme.style(WidgetStyle::SPLIT))
         .into_widgets();
@@ -72,6 +72,7 @@ pub fn render(
     }
 
     if !state.split_tab_file.is_empty() {
+        let idx_last = state.split.widget_areas.len().saturating_sub(1);
         for (idx_split, edit_area) in state.split.widget_areas.iter().enumerate() {
             Tabbed::new()
                 .tab_type(TabType::Attached)
@@ -90,7 +91,7 @@ pub fn render(
 
             if let Some(idx_tab) = state.split_tab[idx_split].selected() {
                 editor_file::render(
-                    0, // if max_idx_split == idx_split { 0 } else { 1 },
+                    if idx_split == idx_last { 0 } else { 2 },
                     state.split_tab[idx_split].widget_area,
                     buf,
                     &mut state.split_tab_file[idx_split][idx_tab],
