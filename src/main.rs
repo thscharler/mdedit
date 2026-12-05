@@ -29,7 +29,7 @@ use rat_salsa_wgpu::backend::font::installed_mono_fonts;
 use rat_theme4::{StyleName, WidgetStyle};
 use rat_widget::event::{ct_event, try_flow, HandleEvent, MenuOutcome, Regular};
 use rat_widget::file_dialog::FileDialogState;
-use rat_widget::focus::{FocusBuilder, FocusFlag, HasFocus};
+use rat_widget::focus::{FocusBuilder, FocusFlag, HasFocus, LOG_BUILDER, LOG_FOCUS};
 use rat_widget::hover::Hover;
 use rat_widget::menu::{MenuBuilder, MenuStructure, Menubar, MenubarState, Separator};
 use rat_widget::msgdialog::MsgDialogState;
@@ -203,7 +203,7 @@ impl Default for Scenery {
     fn default() -> Self {
         let s = Self {
             editor: MDEditState::default(),
-            menu: MenubarState::named("menu"),
+            menu: MenubarState::named("md-menu"),
             short: Default::default(),
             info: Default::default(),
             clear_status: Default::default(),
@@ -289,8 +289,10 @@ impl HasFocus for Scenery {
 }
 
 pub fn init(state: &mut Scenery, ctx: &mut GlobalState) -> Result<(), Error> {
-    ctx.set_focus(FocusBuilder::build_for(state));
-    // ctx.focus().enable_log();
+    let mut fb = FocusBuilder::new(ctx.take_focus());
+    // fb.set_log(LOG_BUILDER | LOG_FOCUS);
+    fb.widget(state);
+    ctx.set_focus(fb.build());
 
     editor::init(&mut state.editor, ctx)?;
 
@@ -470,8 +472,10 @@ pub fn event(
         MDEvent::Rendered => {
             try_flow!({
                 // rebuild keyboard + mouse focus
-                ctx.set_focus(FocusBuilder::rebuild_for(state, ctx.take_focus()));
-                // ctx.focus().enable_log();
+                let mut fb = FocusBuilder::new(ctx.take_focus());
+                // fb.set_log(LOG_BUILDER | LOG_FOCUS);
+                fb.widget(state);
+                ctx.set_focus(fb.build());
                 Control::Continue
             });
         }

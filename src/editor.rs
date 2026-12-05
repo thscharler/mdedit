@@ -495,7 +495,7 @@ impl MDEditState {
         if self.split_tab.split.is_focused() {
             ctx.focus().next();
         } else {
-            ctx.focus().focus(&self.split_tab);
+            ctx.focus().focus(&self.split_tab.split);
         }
         Ok(Control::Changed)
     }
