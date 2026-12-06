@@ -330,6 +330,7 @@ pub fn init(state: &mut Scenery, ctx: &mut GlobalState) -> Result<(), Error> {
         }
         _ = state.editor.select_tab_at(0, 0, ctx)?;
         _ = state.editor.sync_file_list(true, ctx)?;
+        _ = state.editor.hide_files(ctx)?;
     } else if !ctx.cfg.tab_state.is_empty() {
         for (s, t, load) in ctx.cfg.tab_state.clone() {
             _ = state.editor.open_in((s, t), &load, ctx)?;
