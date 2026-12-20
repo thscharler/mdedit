@@ -150,6 +150,7 @@ pub fn event(
 
         break_flow!('f: match split_tab::event(&mut state.split_tab, event, ctx)? {
             Control::Event(MDEvent::Immediate(MDImmediate::TabClosed)) => {
+                state.show_files();
                 if state.split_tab.sel_split.is_none() {
                     state.file_list.focus_files(ctx);
                 }
@@ -369,6 +370,7 @@ impl MDEditState {
     ) -> Result<Control<MDEvent>, Error> {
         self.split_tab.close((idx_split, idx_tab), ctx)?;
         if self.split_tab.sel_split.is_none() {
+            self.show_files();
             self.file_list.focus_files(ctx);
         } else {
             self.split_tab.focus_selected(ctx);
@@ -381,6 +383,7 @@ impl MDEditState {
         if let Some(pos) = self.split_tab.selected_pos() {
             self.split_tab.close((pos.0, pos.1), ctx)?;
             if self.split_tab.sel_split.is_none() {
+                self.show_files();
                 self.file_list.focus_files(ctx);
             } else {
                 self.split_tab.focus_selected(ctx);
@@ -398,6 +401,7 @@ impl MDEditState {
                 self.split_tab.close((pos.0, i), ctx)?;
             }
             if self.split_tab.sel_split.is_none() {
+                self.show_files();
                 self.file_list.focus_files(ctx);
             } else {
                 // noop
@@ -428,6 +432,13 @@ impl MDEditState {
     pub fn auto_hide_files(&mut self) {
         if !self.file_list.is_focused() && self.hidden_files {
             self.split_files.hide_split(0);
+        }
+    }
+
+    pub fn show_files(&mut self) {
+        if self.hidden_files {
+            self.hidden_files = false;
+            self.split_files.show_split(0);
         }
     }
 
@@ -465,6 +476,9 @@ impl MDEditState {
 
     // Select Files
     pub fn jump_to_file(&mut self, ctx: &mut GlobalState) -> Result<Control<MDEvent>, Error> {
+        if self.split_files.is_hidden(0) {
+            self.split_files.show_split(0);
+        }
         if !self.file_list.focus_files(ctx) {
             if let Some((_, last_edit)) = self.split_tab.selected() {
                 ctx.focus().focus(last_edit);
@@ -473,9 +487,6 @@ impl MDEditState {
                 Ok(Control::Continue)
             }
         } else {
-            if self.split_files.is_hidden(0) {
-                self.split_files.show_split(0);
-            }
             Ok(Control::Changed)
         }
     }

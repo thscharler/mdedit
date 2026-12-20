@@ -1,3 +1,7 @@
+# 2.1.0
+
+* changes in rat-text etc.
+
 # 2.0.1
 
 update dependencies
