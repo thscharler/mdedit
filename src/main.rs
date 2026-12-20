@@ -253,9 +253,10 @@ pub fn render(
     menu.render(s[0], buf, &mut state.menu);
 
     StatusLineStacked::new()
-        .start_bare(state.short.as_str())
-        .end_bare("]")
-        .end(state.info.as_str(), "[")
+        .start(state.short.as_str())
+        .end("[")
+        .end(state.info.as_str())
+        .end("]")
         .style(if state.menu.is_focused() {
             ctx.theme.style(Style::STATUS_BASE)
         } else {
