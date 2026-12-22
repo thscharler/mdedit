@@ -29,7 +29,7 @@ use rat_salsa_wgpu::backend::font::installed_mono_fonts;
 use rat_theme4::{StyleName, WidgetStyle};
 use rat_widget::event::{ct_event, try_flow, HandleEvent, MenuOutcome, Regular};
 use rat_widget::file_dialog::FileDialogState;
-use rat_widget::focus::{FocusBuilder, FocusFlag, HasFocus, LOG_BUILDER, LOG_FOCUS};
+use rat_widget::focus::{FocusBuilder, FocusFlag, HasFocus};
 use rat_widget::hover::Hover;
 use rat_widget::menu::{MenuBuilder, MenuStructure, Menubar, MenubarState, Separator};
 use rat_widget::msgdialog::MsgDialogState;
