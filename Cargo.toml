@@ -1,7 +1,7 @@
 [package]
 name = "mdedit"
 version = "2.2.1"
-edition = "2021"
+edition = "2024"
 description = "markdown editor with ratatui and rat-salsa"
 license = "MIT/Apache-2.0"
 repository = "https://github.com/thscharler/mdedit"
@@ -10,8 +10,6 @@ readme = "readme.md"
 keywords = ["ratatui", "input", "event-loop"]
 categories = ["text-editors"]
 exclude = [".idea/*", ".gitignore", "mdedit.gif"]
-
-[lints]
 
 [features]
 default = []
@@ -51,3 +49,5 @@ required-features = ["wgpu"]
 name = "mdedit"
 path = "src/main.rs"
 required-features = ["term"]
+
+[lints]
