@@ -36,9 +36,9 @@ winit = { version = "0.30", optional = true }
 
 ratatui = { version = "0.30", features = ["crossterm"] }
 
-rat-salsa = { version = "4.0", features = ["dialog_widgets"], optional = true }
+rat-salsa = { version = "4.1", features = ["dialog_widgets"], optional = true }
 rat-salsa-wgpu = { version = "2.0", features = ["dialog_widgets"], optional = true }
-rat-widget = { version = "4.0", features = ["user_directories"] }
+rat-widget = { version = "4.1", features = ["user_directories"] }
 rat-theme4 = { version = "5.0" }
 rat-markdown = { version = "0.9" }
 
